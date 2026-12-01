@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RiotyShop Admin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--w:#fff;--k:#111;--r:#d4001a;--g:#8a8a8a;--gl:#ececec;--gb:#f6f6f6;--ff:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--ff);color:var(--k);background:var(--gb);line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--r);outline-offset:2px}
+h1{font-size:1.6rem;font-weight:800;margin-bottom:1rem}
+h2{font-size:1.05rem;margin:1.5rem 0 .5rem}
+.btn{background:var(--r);color:#fff;padding:.6rem 1.1rem;border-radius:6px;font-weight:600}
+.btn:hover{background:#a80014}.btn:disabled{opacity:.5;cursor:wait}
+.btn.k{background:var(--k)}.btn.o{background:#fff;color:var(--k);border:1.5px solid var(--k)}
+.btn.s{padding:.35rem .7rem;font-size:.85rem}
+.card{background:#fff;border:1px solid var(--gl);border-radius:10px;padding:1rem;margin-bottom:.8rem}
+.emp{color:var(--g);text-align:center;padding:2rem}
+.err{color:var(--r);font-weight:600;min-height:1.3em}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.chips button{padding:.4rem .9rem;border:1.5px solid var(--gl);border-radius:18px;background:#fff;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--k);color:#fff;border-color:var(--k)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:.1rem .5rem;border-radius:4px;background:var(--gl);margin-left:.3rem}
+.tag.r{background:var(--r);color:#fff}
+.mut{color:var(--g);font-size:.88rem}
+form.fm{display:grid;gap:.8rem}
+.fm label{display:grid;gap:.25rem;font-weight:600;font-size:.9rem}
+.fm input[type=text],.fm input[type=email],.fm input[type=password],.fm input[type=tel],.fm input[type=number],.fm input[type=url],.fm input[type=date],.fm input[type=datetime-local],.fm select,.fm textarea{font:inherit;padding:.6rem .8rem;border:1.5px solid var(--gl);border-radius:8px;width:100%;background:#fff}
+.fm .ck{display:flex;align-items:center;gap:.5rem;font-weight:500}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.sp{display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start;flex-wrap:wrap}
+.pi{display:grid;grid-template-columns:56px 1fr auto;gap:.8rem;align-items:center}
+.pi .th{width:56px;height:68px;border-radius:6px;background:var(--gl);overflow:hidden}.pi .th img{width:100%;height:100%;object-fit:cover}
+.st{background:#fff;border:1px solid var(--gl);border-radius:10px;padding:1rem;text-align:center}.st b{display:block;font-size:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+td,th{padding:.5rem .7rem;border-bottom:1px solid var(--gl);text-align:left;font-size:.92rem}td:last-child,th:last-child{text-align:right}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:1rem}
+#login form{background:#fff;border-radius:12px;padding:2rem;width:min(380px,100%);display:grid;gap:1rem;border:1px solid var(--gl)}
+#login img{width:72px;height:72px;border-radius:50%;margin:0 auto}
+/* app */
+#app{display:none;min-height:100vh}
+#nav{position:fixed;z-index:20;background:var(--k);color:#fff;display:flex}
+#nav a{color:#fff;text-decoration:none;padding:.8rem 1rem;font-weight:500;position:relative;display:flex;align-items:center;gap:.5rem}
+#nav a.on{background:var(--r)}
+.bd{background:var(--r);color:#fff;border-radius:10px;font-size:.72rem;font-weight:700;padding:0 .45rem;min-width:18px;text-align:center}
+#nav a.on .bd{background:#fff;color:var(--r)}.bd:empty{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+main{padding:1.25rem;max-width:900px}
+@media(min-width:800px){#nav{top:0;bottom:0;left:0;width:210px;flex-direction:column;padding-top:1rem}#nav .brand{padding:.5rem 1rem 1rem;font-weight:800;font-size:1.2rem}main{margin-left:210px}}
+@media(max-width:799px){#nav{left:0;right:0;bottom:0;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}#nav .brand{display:none}#nav a{flex:1;justify-content:center;padding:.8rem .2rem;font-size:.68rem;text-align:center;flex-direction:column;gap:.1rem}main{padding-bottom:6rem}}
+.toast{position:fixed;left:50%;bottom:5rem;transform:translate(-50%,150px);background:var(--k);color:#fff;padding:.7rem 1.2rem;border-radius:8px;transition:transform .3s;z-index:50}
+.toast.on{transform:translate(-50%,0)}
+.pr{display:none}
+@media print{#nav,.top,.noprint,.toast{display:none!important}body{background:#fff}main{margin:0;max-width:none;padding:0}.pr{display:block}.card,.st,table{border-color:#ccc}}
+</style>
+</head>
+<body>
+<div id="login">
+ <form id="lf" class="fm"><img src="icon-192.png" alt="RiotyShop"><h1 style="text-align:center;margin:0">Panel RiotyShop</h1>
+  <label>Correo<input type="email" id="le" required autocomplete="username"></label>
+  <label>Contraseña<input type="password" id="lp" required autocomplete="current-password"></label>
+  <p class="err" id="lerr" role="alert"></p><button class="btn" id="lb">Entrar</button></form>
+</div>
+<div id="app">
+ <nav id="nav" aria-label="Secciones"></nav>
+ <main><div class="top noprint"><span class="mut" id="who"></span><span class="row"><button class="btn o s" id="bSnd"></button><button class="btn o s" id="bInst" hidden>Instalar app</button><button class="btn o s" id="bOut">Salir</button></span></div><div id="v"></div></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+const URL_ = 'https://itsnjkxpaxhzuokbhukd.supabase.co', KEY = 'sb_publishable_WxnvSM53Lpkfwpigoc6k_g_QjTyAmAl';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => new Intl.NumberFormat('es-MX', {style:'currency', currency:'MXN'}).format(n || 0);
+const when = d => new Date(d).toLocaleString('es-MX', {dateStyle:'short', timeStyle:'short'});
+const imgUrl = p => p ? `${URL_}/storage/v1/object/public/product-images/${encodeURI(p)}` : '';
+const ST = {pendiente:'Pendiente', aceptado:'Aceptado', en_preparacion:'En preparación', completado:'Completado', cancelado:'Cancelado'};
+const PAY = {efectivo:'Efectivo', transferencia:'Transferencia', tarjeta_contra_entrega:'Tarjeta contra entrega'};
+const TABS = [['pedidos','Pedidos'],['nuevo','Nuevo pedido'],['productos','Productos'],['ofertas','Ofertas'],['ventas','Ventas'],['ajustes','Ajustes']];
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2500); }
+const store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+
+/* ---------- Sesión (Supabase Auth) ---------- */
+let ses = load('rioty_admin');
+async function auth(grant, body) {
+  const r = await fetch(`${URL_}/auth/v1/token?grant_type=${grant}`, {method:'POST', headers:{apikey:KEY, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(r.status === 400 ? 'Correo o contraseña incorrectos' : (d.msg || d.error_description || 'No se pudo iniciar sesión'));
+  ses = {access_token:d.access_token, refresh_token:d.refresh_token, expires_at:d.expires_at, email:d.user && d.user.email}; store('rioty_admin', ses);
+}
+async function token() {
+  if (!ses) throw new Error('Sesión cerrada');
+  if (ses.expires_at * 1000 - Date.now() < 60000) { try { await auth('refresh_token', {refresh_token:ses.refresh_token}); } catch { logout(); throw new Error('Sesión expirada'); } }
+  return ses.access_token;
+}
+async function api(path, opt = {}) {
+  const t = await token();
+  const r = await fetch(URL_ + path, {method:opt.method || 'GET', headers:{apikey:KEY, Authorization:'Bearer ' + t, 'Content-Type':'application/json', ...(opt.headers || {})}, body:opt.body === undefined ? undefined : JSON.stringify(opt.body)});
+  const tx = await r.text(), d = tx ? JSON.parse(tx) : null;
+  if (r.status === 401) { logout(); throw new Error('Sesión expirada'); }
+  if (!r.ok) throw new Error((d && d.message) || 'Error al guardar');
+  return d;
+}
+function logout() { ses = null; store('rioty_admin'); clearInterval(poller); $('#app').style.display = 'none'; $('#login').style.display = 'grid'; }
+$('#lf').onsubmit = async e => {
+  e.preventDefault(); const b = $('#lb'); b.disabled = true; $('#lerr').textContent = ''; initAudio();
+  try { await auth('password', {email:$('#le').value.trim(), password:$('#lp').value}); $('#lp').value = ''; start(); }
+  catch (err) { $('#lerr').textContent = err.message; }
+  b.disabled = false;
+};
+$('#bOut').onclick = logout;
+
+/* ---------- Sonido ---------- */
+let ac, sound = load('rioty_sound') !== false;
+function initAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
+document.addEventListener('pointerdown', initAudio);
+function beep() {
+  if (!sound || !ac) return;
+  [0, .25].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.frequency.value = 880;
+    g.gain.setValueAtTime(.25, ac.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d + .2); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .2); });
+}
+const sndLabel = () => $('#bSnd').textContent = sound ? 'Sonido: sí' : 'Sonido: no';
+$('#bSnd').onclick = () => { sound = !sound; store('rioty_sound', sound); sndLabel(); beep(); };
+
+/* ---------- Instalación PWA ---------- */
+let ip; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; $('#bInst').hidden = false; });
+$('#bInst').onclick = async () => { if (ip) { ip.prompt(); await ip.userChoice; ip = null; $('#bInst').hidden = true; } };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Estado, navegación y avisos ---------- */
+let view = 'pedidos', orders = [], products = [], cats = [], offers = [], poller, polled = false, sig = '', filt = 'act', fresh = new Set(), notified = new Set();
+let seen = new Set(load('rioty_seen') || []);
+const okey = o => o.id + '|' + o.updated_at;
+function start() {
+  $('#login').style.display = 'none'; $('#app').style.display = 'block'; $('#who').textContent = ses.email || ''; sndLabel();
+  $('#nav').innerHTML = '<div class="brand">RiotyShop</div>' + TABS.map(([k, n]) => `<a href="#${k}" data-t="${k}">${n}${k === 'pedidos' ? '<span class="bd" id="bd"></span>' : ''}</a>`).join('');
+  polled = false; sig = ''; clearInterval(poller); go(); poll(); poller = setInterval(poll, 8000);
+}
+window.addEventListener('hashchange', () => ses && go());
+function go() {
+  const h = location.hash.slice(1); view = TABS.some(t => t[0] === h) ? h : 'pedidos';
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === view));
+  if (view === 'pedidos') { fresh = new Set(orders.filter(o => o.status === 'pendiente' && !seen.has(okey(o))).map(o => o.id)); markSeen(); } else fresh = new Set();
+  badge(); render();
+}
+function markSeen() { orders.forEach(o => seen.add(okey(o))); store('rioty_seen', [...seen].slice(-500)); }
+function badge() {
+  const n = view === 'pedidos' ? 0 : orders.filter(o => o.status === 'pendiente' && !seen.has(okey(o))).length;
+  const b = $('#bd'); if (b) b.textContent = n || ''; document.title = (n ? `(${n}) ` : '') + 'RiotyShop Admin';
+}
+async function poll(force) {
+  try {
+    const list = await api('/rest/v1/orders?select=*&order=created_at.desc&limit=200');
+    const nf = list.filter(o => o.status === 'pendiente' && !seen.has(okey(o)) && !notified.has(okey(o)));
+    nf.forEach(o => notified.add(okey(o)));
+    if (polled && nf.length) beep();
+    orders = list;
+    if (view === 'pedidos') { nf.forEach(o => fresh.add(o.id)); markSeen(); }
+    polled = true; badge();
+    const s = JSON.stringify(list); if (view === 'pedidos' && (s !== sig || force)) render(); sig = s;
+  } catch (e) { if (!polled) toast(e.message); }
+}
+function render() { ({pedidos:vPedidos, nuevo:vNuevo, productos:vProductos, ofertas:vOfertas, ventas:vVentas, ajustes:vAjustes})[view](); }
+const V = h => $('#v').innerHTML = h;
+
+/* ---------- Pedidos ---------- */
+const waNum = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? '52' + d : d; };
+function vPedidos() {
+  const act = ['pendiente', 'aceptado', 'en_preparacion'], na = orders.filter(o => act.includes(o.status)).length;
+  const list = orders.filter(o => (filt === 'act') === act.includes(o.status));
+  V(`<h1>Pedidos</h1><div class="chips"><button data-a="f" data-v="act" aria-pressed="${filt === 'act'}">Activos (${na})</button><button data-a="f" data-v="his" aria-pressed="${filt === 'his'}">Historial</button></div>` +
+    (list.length ? list.map(o => `<article class="card"><div class="sp"><div><b>${esc(o.customer_name)}</b>${fresh.has(o.id) ? '<span class="tag r">NUEVO</span>' : ''}${o.modified ? '<span class="tag">modificado</span>' : ''}${o.source === 'manual' ? '<span class="tag">manual</span>' : ''}
+      <div class="mut">#${o.id.slice(0, 6).toUpperCase()} · ${when(o.created_at)}</div></div><b>${money(o.total)}</b></div>
+      <p style="margin:.5rem 0">${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join(', ')}</p>
+      <p class="mut">${esc(PAY[o.payment_method])}${o.customer_phone ? ` · <a href="tel:${esc(o.customer_phone)}">${esc(o.customer_phone)}</a> · <a target="_blank" rel="noopener" href="https://wa.me/${waNum(o.customer_phone)}">WhatsApp</a>` : ''}${o.customer_address ? `<br>${esc(o.customer_address)}` : ''}</p>
+      <div class="row" style="margin-top:.7rem"><select data-a="st" data-id="${o.id}" aria-label="Estado">${Object.entries(ST).map(([k, n]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <label class="ck" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" data-a="done" data-id="${o.id}" ${o.status === 'completado' ? 'checked' : ''}> Pedido completado</label></div></article>`).join('') : '<p class="emp">No hay pedidos aquí.</p>'));
+}
+async function setStatus(id, status) { try { await api(`/rest/v1/orders?id=eq.${id}`, {method:'PATCH', body:{status}}); await poll(true); } catch (e) { toast(e.message); } }
+
+/* ---------- Nuevo pedido manual ---------- */
+let lines = [];
+async function vNuevo() {
+  if (!products.length) { try { products = await api('/rest/v1/products?select=*&order=name'); } catch (e) { return V(`<p class="err">${esc(e.message)}</p>`); } }
+  V(`<h1>Registrar pedido manual</h1><form class="fm card" id="mf"><label>Nombre<input type="text" name="n" required maxlength="100"></label><label>Teléfono (opcional)<input type="tel" name="p" maxlength="20"></label>
+    <label>Dirección (opcional)<input type="text" name="a" maxlength="300"></label><label>Método de pago<select name="m">${Object.entries(PAY).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
+    <div class="row"><select id="mp" style="flex:1;min-width:160px;padding:.6rem;border:1.5px solid var(--gl);border-radius:8px">${products.map(p => `<option value="${p.id}">${esc(p.name)} · ${money(p.price)}</option>`).join('')}</select>
+    <input type="number" id="mq" value="1" min="1" max="99" style="width:80px;padding:.6rem;border:1.5px solid var(--gl);border-radius:8px"><button type="button" class="btn k s" data-a="addl">Agregar</button></div>
+    <div id="ml"></div><label class="ck"><input type="checkbox" name="d" checked> Marcar como completado (venta ya entregada)</label><p class="err" id="me"></p><button class="btn">Guardar pedido</button></form>`);
+  drawLines();
+  $('#mf').onsubmit = async e => {
+    e.preventDefault(); const f = e.target, b = f.querySelector('.btn:last-child');
+    if (!lines.length) return $('#me').textContent = 'Agrega al menos un producto';
+    b.disabled = true;
+    try {
+      const done = f.d.checked, total = lines.reduce((a, l) => a + l.subtotal, 0);
+      await api('/rest/v1/orders', {method:'POST', body:{customer_name:f.n.value.trim(), customer_phone:f.p.value.trim() || null, customer_address:f.a.value.trim() || null, payment_method:f.m.value, items:lines, total, source:'manual', status:done ? 'completado' : 'aceptado', completed_at:done ? new Date().toISOString() : null}});
+      lines = []; toast('Pedido registrado'); location.hash = '#pedidos'; await poll(true); go();
+    } catch (err) { $('#me').textContent = err.message; b.disabled = false; }
+  };
+}
+function drawLines() { const el = $('#ml'); if (!el) return; el.innerHTML = lines.length ? lines.map((l, i) => `<div class="sp mut" style="padding:.25rem 0"><span>${l.qty} × ${esc(l.name)}</span><span>${money(l.subtotal)} <button type="button" data-a="rml" data-i="${i}" aria-label="Quitar">✕</button></span></div>`).join('') + `<div class="sp"><b>Total</b><b>${money(lines.reduce((a, l) => a + l.subtotal, 0))}</b></div>` : '<p class="mut">Sin productos todavía.</p>'; }
+
+/* ---------- Productos y categorías ---------- */
+let editing = null;
+function resize(file) {
+  return createImageBitmap(file).then(bmp => { const k = Math.min(1, 1000 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(r, 'image/webp', .85)); });
+}
+async function storage(method, path, body) {
+  const r = await fetch(`${URL_}/storage/v1/object/product-images/${path}`, {method, headers:{apikey:KEY, Authorization:'Bearer ' + await token(), ...(body ? {'Content-Type':'image/webp'} : {})}, body});
+  if (!r.ok) throw new Error('No se pudo ' + (method === 'POST' ? 'subir la foto' : 'borrar la foto'));
+}
+async function vProductos() {
+  try { [products, cats] = await Promise.all([api('/rest/v1/products?select=*&order=created_at'), api('/rest/v1/categories?select=*&order=sort_order')]); } catch (e) { return V(`<p class="err">${esc(e.message)}</p>`); }
+  const p = editing || {available:true, published:true};
+  V(`<h1>Productos</h1><h2 style="margin-top:0">Categorías</h2><div class="chips">${cats.map(c => `<span class="tag" style="font-size:.85rem;padding:.3rem .7rem">${esc(c.name)} <button data-a="delc" data-id="${c.id}" aria-label="Eliminar ${esc(c.name)}">✕</button></span>`).join('') || '<span class="mut">Aún no hay categorías.</span>'}</div>
+    <form class="row" id="cf" style="margin-bottom:1rem"><input type="text" id="cn" placeholder="Nueva categoría" required maxlength="50" style="padding:.55rem .8rem;border:1.5px solid var(--gl);border-radius:8px"><button class="btn k s">Agregar</button></form>
+    <h2>${editing ? 'Editar producto' : 'Agregar producto'}</h2>
+    ${cats.length ? `<form class="fm card" id="pf"><label>Nombre<input type="text" name="n" required maxlength="100" value="${esc(p.name)}"></label><label>Descripción<textarea name="d" rows="2">${esc(p.description)}</textarea></label>
+      <label>Precio (MXN)<input type="number" name="pr" required min="0" step="0.01" value="${p.price ?? ''}"></label><label>Categoría<select name="c">${cats.map(c => `<option value="${c.id}" ${p.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Foto ${p.image_path ? '(deja vacío para conservar la actual)' : ''}<input type="file" name="ph" accept="image/*"></label>
+      <label class="ck"><input type="checkbox" name="av" ${p.available ? 'checked' : ''}> Disponible</label><label class="ck"><input type="checkbox" name="pu" ${p.published ? 'checked' : ''}> Publicado en la tienda</label>
+      <p class="err" id="pe"></p><div class="row"><button class="btn">${editing ? 'Guardar cambios' : 'Agregar producto'}</button>${editing ? '<button type="button" class="btn o" data-a="canc">Cancelar</button>' : ''}</div></form>` : '<p class="emp">Crea primero una categoría.</p>'}
+    <h2>Catálogo (${products.length})</h2>` + (products.map(x => `<div class="card pi"><div class="th">${x.image_path ? `<img src="${esc(imgUrl(x.image_path))}" alt="">` : ''}</div>
+      <div><b>${esc(x.name)}</b> ${x.available ? '' : '<span class="tag">agotado</span>'}${x.published ? '' : '<span class="tag">oculto</span>'}<div class="mut">${money(x.price)} · ${esc((cats.find(c => c.id === x.category_id) || {}).name)}</div></div>
+      <div class="row"><button class="btn o s" data-a="edit" data-id="${x.id}">Editar</button><button class="btn o s" data-a="delp" data-id="${x.id}">Eliminar</button></div></div>`).join('') || '<p class="emp">Aún no hay productos.</p>'));
+  $('#cf').onsubmit = async e => { e.preventDefault(); try { await api('/rest/v1/categories', {method:'POST', body:{name:$('#cn').value.trim(), sort_order:cats.length + 1}}); vProductos(); } catch (er) { toast(er.message.includes('duplicate') ? 'Esa categoría ya existe' : er.message); } };
+  const f = $('#pf'); if (f) f.onsubmit = async e => {
+    e.preventDefault(); const b = f.querySelector('.btn'); b.disabled = true; $('#pe').textContent = '';
+    try {
+      let path = editing ? editing.image_path : null; const file = f.ph.files[0];
+      if (file) { const np = crypto.randomUUID() + '.webp'; await storage('POST', np, await resize(file)); if (path) storage('DELETE', path).catch(() => {}); path = np; }
+      const body = {name:f.n.value.trim(), description:f.d.value.trim(), price:+f.pr.value, category_id:f.c.value, available:f.av.checked, published:f.pu.checked, image_path:path};
+      await api(editing ? `/rest/v1/products?id=eq.${editing.id}` : '/rest/v1/products', {method:editing ? 'PATCH' : 'POST', body});
+      toast(editing ? 'Producto actualizado' : 'Producto agregado'); editing = null; vProductos();
+    } catch (er) { $('#pe').textContent = er.message; b.disabled = false; }
+  };
+}
+
+/* ---------- Ofertas ---------- */
+async function vOfertas() {
+  try { [products, offers] = await Promise.all([api('/rest/v1/products?select=*&order=name'), api('/rest/v1/offers?select=*&order=created_at.desc')]); } catch (e) { return V(`<p class="err">${esc(e.message)}</p>`); }
+  const nm = id => (products.find(p => p.id === id) || {name:'(producto borrado)'}).name, now = Date.now();
+  V(`<h1>Ofertas</h1>` + (products.length ? `<form class="fm card" id="of"><label>Producto<select name="p">${products.map(p => `<option value="${p.id}">${esc(p.name)} · ${money(p.price)}</option>`).join('')}</select></label>
+    <label>Descuento (%)<input type="number" name="d" min="1" max="99" required value="20"></label>
+    <label class="ck"><input type="radio" name="t" value="open" checked> Hasta que yo la quite</label><label class="ck"><input type="radio" name="t" value="date"> Por tiempo limitado, hasta:</label>
+    <input type="datetime-local" name="e"><p class="err" id="oe"></p><button class="btn">Crear oferta</button></form>` : '<p class="emp">Agrega productos primero.</p>') +
+    '<h2>Ofertas creadas</h2>' + (offers.map(o => { const exp = o.ends_at && new Date(o.ends_at) < now, lab = !o.active ? 'Desactivada' : exp ? 'Vencida' : 'Vigente';
+      return `<div class="card sp"><div><b>${esc(nm(o.product_id))}</b> −${o.discount_percent}% <span class="tag ${lab === 'Vigente' ? 'r' : ''}">${lab}</span><div class="mut">${o.ends_at ? 'Hasta ' + when(o.ends_at) : 'Hasta que se quite'}</div></div>
+      <div class="row"><button class="btn o s" data-a="tgo" data-id="${o.id}" data-v="${o.active}">${o.active ? 'Desactivar' : 'Activar'}</button><button class="btn o s" data-a="delo" data-id="${o.id}">Eliminar</button></div></div>`; }).join('') || '<p class="emp">No hay ofertas.</p>'));
+  const f = $('#of'); if (f) f.onsubmit = async e => {
+    e.preventDefault(); const date = f.t.value === 'date';
+    if (date && !f.e.value) return $('#oe').textContent = 'Elige la fecha de fin';
+    try { await api('/rest/v1/offers', {method:'POST', body:{product_id:f.p.value, discount_percent:+f.d.value, ends_at:date ? new Date(f.e.value).toISOString() : null}}); toast('Oferta creada'); vOfertas(); } catch (er) { $('#oe').textContent = er.message; }
+  };
+}
+
+/* ---------- Ventas del día ---------- */
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+let day = today();
+async function vVentas() {
+  const a = new Date(day + 'T00:00:00'), b = new Date(a); b.setDate(b.getDate() + 1);
+  let list; try { list = await api(`/rest/v1/orders?select=*&status=eq.completado&completed_at=gte.${a.toISOString()}&completed_at=lt.${b.toISOString()}&order=completed_at`); } catch (e) { return V(`<p class="err">${esc(e.message)}</p>`); }
+  const total = list.reduce((s, o) => s + +o.total, 0), by = (k, f) => list.reduce((m, o) => (m[f(o)] = (m[f(o)] || 0) + +o.total, m), {}), pay = by('p', o => PAY[o.payment_method]), src = by('s', o => o.source === 'app' ? 'Tienda en línea' : 'Manual');
+  const prod = {}; list.forEach(o => o.items.forEach(i => { const p = prod[i.name] = prod[i.name] || {q:0, t:0}; p.q += i.qty; p.t += +i.subtotal; }));
+  const tb = (o, h) => `<table><tr><th>${h}</th><th>Total</th></tr>${Object.entries(o).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${money(v)}</td></tr>`).join('') || '<tr><td colspan="2" class="mut">Sin ventas</td></tr>'}</table>`;
+  V(`<h1 class="noprint">Ventas del día</h1><div class="row noprint" style="margin-bottom:1rem"><input type="date" id="vd" value="${day}" style="padding:.55rem;border:1.5px solid var(--gl);border-radius:8px"><button class="btn" data-a="pdf">Exportar a PDF</button></div>
+    <div class="pr"><h1>RiotyShop · Ventas del ${a.toLocaleDateString('es-MX', {dateStyle:'long'})}</h1></div>
+    <div class="grid"><div class="st"><b>${money(total)}</b>Vendido</div><div class="st"><b>${list.length}</b>Pedidos completados</div><div class="st"><b>${list.length ? money(total / list.length) : '—'}</b>Ticket promedio</div></div>
+    <h2>Por método de pago</h2>${tb(pay, 'Método')}<h2>Por origen</h2>${tb(src, 'Origen')}<h2>Productos vendidos</h2>
+    <table><tr><th>Producto</th><th>Cant.</th><th>Total</th></tr>${Object.entries(prod).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.q}</td><td>${money(v.t)}</td></tr>`).join('') || '<tr><td colspan="3" class="mut">Sin ventas</td></tr>'}</table>
+    <h2>Pedidos</h2>${list.map(o => `<div class="card sp"><span>${when(o.completed_at)} · ${esc(o.customer_name)}</span><b>${money(o.total)}</b></div>`).join('') || '<p class="mut">No hubo pedidos completados este día.</p>'}`);
+  $('#vd').onchange = e => { day = e.target.value || today(); vVentas(); };
+}
+
+/* ---------- Ajustes ---------- */
+async function vAjustes() {
+  let s; try { s = (await api('/rest/v1/settings?select=*&id=eq.1'))[0] || {}; } catch (e) { return V(`<p class="err">${esc(e.message)}</p>`); }
+  const F = [['whatsapp_phone', 'WhatsApp del negocio (con código de país, solo números)', 'tel'], ['instagram_url', 'Instagram (enlace)', 'url'], ['facebook_url', 'Facebook (enlace)', 'url'], ['tiktok_url', 'TikTok (enlace)', 'url'], ['maps_url', 'Google Maps (enlace)', 'url']];
+  V(`<h1>Ajustes</h1><form class="fm card" id="sf">${F.map(([k, n, t]) => `<label>${n}<input type="${t === 'tel' ? 'text' : t}" name="${k}" value="${esc(s[k])}"></label>`).join('')}<p class="err" id="se"></p><button class="btn">Guardar</button></form>`);
+  $('#sf').onsubmit = async e => {
+    e.preventDefault(); const f = e.target, body = {updated_at:new Date().toISOString()};
+    F.forEach(([k]) => body[k] = f[k].value.trim() || null);
+    if (body.whatsapp_phone && !/^\d{10,15}$/.test(body.whatsapp_phone)) return $('#se').textContent = 'El WhatsApp debe tener solo números, con código de país (ej. 522216563705)';
+    try { await api('/rest/v1/settings?id=eq.1', {method:'PATCH', body}); $('#se').textContent = ''; toast('Ajustes guardados'); } catch (er) { $('#se').textContent = er.message; }
+  };
+}
+
+/* ---------- Acciones (delegación de eventos) ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a, id = t.dataset.id;
+  try {
+    if (a === 'f') { filt = t.dataset.v; vPedidos(); }
+    else if (a === 'addl') { const p = products.find(x => x.id === $('#mp').value), q = Math.max(1, Math.min(99, +$('#mq').value || 1)); const l = lines.find(x => x.product_id === p.id);
+      if (l) { l.qty += q; l.subtotal = +(l.qty * l.unit_price).toFixed(2); } else lines.push({product_id:p.id, name:p.name, qty:q, unit_price:+p.price, subtotal:+(q * p.price).toFixed(2)}); drawLines(); }
+    else if (a === 'rml') { lines.splice(+t.dataset.i, 1); drawLines(); }
+    else if (a === 'edit') { editing = products.find(x => x.id === id); vProductos(); scrollTo(0, 0); }
+    else if (a === 'canc') { editing = null; vProductos(); }
+    else if (a === 'delp') { const p = products.find(x => x.id === id); if (!confirm(`¿Eliminar "${p.name}"? También se borran sus ofertas.`)) return;
+      await api(`/rest/v1/products?id=eq.${id}`, {method:'DELETE'}); if (p.image_path) storage('DELETE', p.image_path).catch(() => {}); toast('Producto eliminado'); vProductos(); }
+    else if (a === 'delc') { if (!confirm('¿Eliminar esta categoría?')) return; try { await api(`/rest/v1/categories?id=eq.${id}`, {method:'DELETE'}); vProductos(); } catch { toast('No se puede: la categoría aún tiene productos'); } }
+    else if (a === 'tgo') { await api(`/rest/v1/offers?id=eq.${id}`, {method:'PATCH', body:{active:t.dataset.v !== 'true'}}); vOfertas(); }
+    else if (a === 'delo') { if (!confirm('¿Eliminar esta oferta?')) return; await api(`/rest/v1/offers?id=eq.${id}`, {method:'DELETE'}); vOfertas(); }
+    else if (a === 'pdf') { const d = document.title; document.title = 'Ventas RiotyShop ' + day; print(); document.title = d; }
+  } catch (er) { toast(er.message); }
+});
+document.addEventListener('change', e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  if (t.dataset.a === 'st') setStatus(t.dataset.id, t.value);
+  else if (t.dataset.a === 'done') setStatus(t.dataset.id, t.checked ? 'completado' : 'aceptado');
+});
+
+if (ses) start();
+</script>
+</body>
+</html>
